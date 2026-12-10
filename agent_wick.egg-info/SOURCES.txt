@@ -1,0 +1,16 @@
+pyproject.toml
+agent_wick.egg-info/PKG-INFO
+agent_wick.egg-info/SOURCES.txt
+agent_wick.egg-info/dependency_links.txt
+agent_wick.egg-info/requires.txt
+agent_wick.egg-info/top_level.txt
+app/__init__.py
+app/main.py
+app/agent/agent.py
+app/agent/conversation.py
+app/agent/tool_registry.py
+app/core/database.py
+app/mcp/server.py
+app/tools/calculator.py
+app/tools/datetime_tool.py
+app/tools/notes.py
