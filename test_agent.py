@@ -33,11 +33,8 @@ async def main():
 
         response = await agent.run(
             user_message=(
-                "Calculate 25000 multiplied by 12. "
-                "Then tell me the current UTC date and time. "
-                "Finally, save a note titled 'MCP Test' "
-                "with the content 'AgentWick successfully "
-                "used MCP tools through its AI agent.'"
+                "multiply 4 billion times 3 billion and use it to write a poectic note. "
+                
             ),
             messages=messages,
             mcp_client=mcp_client,

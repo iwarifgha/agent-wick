@@ -53,7 +53,7 @@ class ConversationManager:
             }
         ]
 
-        for row in rows:
+        for row in rows or ():
 
             message = {
                 "role": row["role"],

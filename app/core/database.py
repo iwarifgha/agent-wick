@@ -17,6 +17,9 @@ DATABASE_PATH = Path(__file__).resolve().parents[2] / "agentwick.db"
 #     connection.row_factory = sqlite3.Row
 
 #     return connection
+# what are python decorators?
+# how is the get connection not closing the db connection before it is used?
+# the conversation get method could be better. it loops over an empty list
 
 from contextlib import contextmanager
 import sqlite3
@@ -66,6 +69,15 @@ def initialize_database():
                 FOREIGN KEY (session_id)
                 REFERENCES conversations(session_id)
                 ON DELETE CASCADE
+            )
+        """)
+
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS notes (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                title TEXT NOT NULL,
+                content TEXT NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         """)
 
