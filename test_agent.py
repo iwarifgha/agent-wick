@@ -5,7 +5,7 @@ import sys
 from mcp import Client, StdioServerParameters
 
 from app.agent.agent import MyAgent
-from app.agent.conversation import ConversationManager
+from app.services.conversation import ConversationManager
 from app.core.database import initialize_database
 
 

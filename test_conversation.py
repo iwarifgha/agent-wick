@@ -1,5 +1,5 @@
 from app.agent.agent import MyAgent
-from app.agent.conversation import ConversationManager
+from app.services.conversation import ConversationManager
 
 agent = MyAgent()
 conversation_manager = ConversationManager()

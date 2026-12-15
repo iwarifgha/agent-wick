@@ -7,7 +7,7 @@ from dotenv import load_dotenv
 import jsonschema
 from openai import AsyncOpenAI
 
-from app.agent.tool_registry import (
+from app.tools.tool_registry import (
     AVAILABLE_FUNCTIONS,
     TOOL_DEFINITIONS,
 )

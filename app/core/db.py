@@ -1,0 +1,54 @@
+from contextlib import contextmanager
+
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker, declarative_base
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+
+
+class DatabaseSettings(BaseSettings):
+    database_url: str
+    # jwt_secret_key: str
+    # jwt_algorithm: str = "HS256"
+    # access_token_expire_minutes: int
+    # cloudinary_cloud_name: str | None = None
+    # cloudinary_api_key: str | None = None
+    # cloudinary_api_secret: str | None = None
+    openrouter_api_key: str
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        extra="ignore"
+    )
+
+
+settings = DatabaseSettings()
+
+
+engine = create_engine(
+    settings.database_url,
+    pool_pre_ping=True
+)
+
+
+SessionLocal = sessionmaker(
+    autocommit=False,
+    autoflush=False,
+    bind=engine
+)
+
+
+Base = declarative_base()
+
+
+@contextmanager
+def get_session():
+    session = SessionLocal()
+    try:
+        yield session
+        session.commit()
+    except Exception:
+        session.rollback()
+        raise
+    finally:
+        session.close()

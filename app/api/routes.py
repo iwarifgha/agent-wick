@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException
 
 from app.agent.agent import MyAgent
-from app.agent.conversation import ConversationManager
+from app.services.conversation import ConversationManager
 from app.api.models import ChatRequest, ChatResponse, ToolResponse
 from app.mcp.connection import mcp_manager
 
