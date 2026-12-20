@@ -9,7 +9,7 @@ mcp = MCPServer("AgentWick Tools")
 
 from app.tools.calculator import calculate
 from app.tools.datetime_tool import get_current_datetime
-from app.tools.notes import fetch_all_notes, save_note
+from app.services.notes import fetch_all_notes, save_note
 
 # Create our MCP server.
 # mcp = FastMCP("AgentWick Tools")

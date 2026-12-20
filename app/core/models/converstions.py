@@ -1,12 +1,13 @@
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import DateTime, String, func
 
 from app.core.base import Base
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.core.models.messages import Message
-
+if TYPE_CHECKING:
+    from app.core.models.messages import Message
 
 
 class Conversation(Base):
@@ -21,6 +22,7 @@ class Conversation(Base):
     )
 
     messages: Mapped[list["Message"]] = relationship(
+        "Message",
         back_populates="conversation",
         cascade="all, delete-orphan",
     )

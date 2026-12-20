@@ -1,8 +1,6 @@
-import json
-
 from sqlalchemy import delete, func, insert, select, update
 
-from app.core.database import get_connection
+# from app.core.database import get_connection
 from app.core.db import get_session
 from app.core.models.converstions import Conversation
 from sqlalchemy.dialects.postgresql import insert as pg_insert
@@ -12,7 +10,7 @@ from app.core.models.messages import Message
 
 class ConversationManager:
     """
-    Manage persistent conversation histories using SQLite.
+    Manage persistent conversation histories in PostgreSQL.
     """
 
     def create_conversation(self, session_id: str):
@@ -34,7 +32,7 @@ class ConversationManager:
 
     def get_or_create(self, session_id: str) -> list:
         """
-        Retrieve conversation history from SQLite.
+        Retrieve conversation history from PostgreSQL.
         Create a conversation if it doesn't exist.
         """
 
@@ -53,11 +51,21 @@ class ConversationManager:
         #         (session_id,),
         #     ).fetchall()
         with get_session() as session:
-            rows = session.scalars(
-                select(Message)
-                .where(Message.session_id == session_id)
-                .order_by(Message.id)
-            ).all()
+            rows = (
+                session.execute(
+                    select(
+                        Message.role,
+                        Message.content,
+                        Message.tool_calls,
+                        Message.tool_call_id,
+                        Message.name,
+                    )
+                    .where(Message.session_id == session_id)
+                    .order_by(Message.id)
+                )
+                .mappings()
+                .all()
+            )
 
         messages = [
             {
@@ -80,16 +88,13 @@ class ConversationManager:
             }
 
             if row["tool_calls"]:
-                message["tool_calls"] = row.tool_calls
-                # json.loads(row["tool_calls"])
+                message["tool_calls"] = row["tool_calls"]
 
             if row["tool_call_id"]:
-                message["tool_call_id"] = row.tool_call_id
-                # row["tool_call_id"]
+                message["tool_call_id"] = row["tool_call_id"]
 
             if row["name"]:
-                message["name"] = row.name
-                # row["name"]
+                message["name"] = row["name"]
 
             messages.append(message)
 
@@ -97,51 +102,23 @@ class ConversationManager:
 
     def save_message(self, session_id: str, message: dict):
         """
-        Save an individual message to SQLite.
+        Save an individual message to PostgreSQL.
         """
 
         self.create_conversation(session_id)
 
         tool_calls = message.get("tool_calls")
 
-        if tool_calls is not None:
-            tool_calls = json.dumps(tool_calls)
-
         with get_session() as session:
-
-            # connection.execute(
-            #     """
-            #     INSERT INTO messages (
-            #         session_id,
-            #         role,
-            #         content,
-            #         tool_calls,
-            #         tool_call_id,
-            #         name
-            #     )
-            #     VALUES (?, ?, ?, ?, ?, ?)
-            #     """,
-            #     (
-            #         session_id,
-            #         message.get("role"),
-            #         message.get("content"),
-            #         tool_calls,
-            #         message.get("tool_call_id"),
-            #         message.get("name"),
-            #     ),
-            # )
-
-            # connection.execute(
-            #     """
-            #     UPDATE conversations
-            #     SET updated_at = CURRENT_TIMESTAMP
-            #     WHERE session_id = ?
-            #     """,
-            #     (session_id,),
-            # )
-            session.execute(
-                insert(Message).values({**message, "session_id": session_id})
-            )
+            message_values = {
+                "session_id": session_id,
+                "role": message["role"],
+                "content": message.get("content"),
+                "tool_calls": tool_calls,
+                "tool_call_id": message.get("tool_call_id"),
+                "name": message.get("name"),
+            }
+            session.execute(insert(Message).values(message_values))
             session.execute(
                 update(Conversation)
                 .where(Conversation.session_id == session_id)
@@ -164,5 +141,5 @@ class ConversationManager:
             # )
             session.execute(delete(Message).where(Message.session_id == session_id))
             session.execute(
-                delete(Conversation).where(Message.session_id == session_id)
+                delete(Conversation).where(Conversation.session_id == session_id)
             )

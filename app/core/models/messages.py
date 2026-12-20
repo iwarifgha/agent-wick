@@ -1,12 +1,13 @@
 from app.core.base import Base
 from typing import Any, Optional
+from typing import TYPE_CHECKING
 
 from sqlalchemy import ForeignKey, Integer, String, Text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.core.models.converstions import Conversation
-
+if TYPE_CHECKING:
+    from app.core.models.converstions import Conversation
 
 
 class Message(Base):
@@ -24,5 +25,6 @@ class Message(Base):
     name: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     tool_calls: Mapped[Optional[Any]] = mapped_column(JSONB, nullable=True)
 
-    conversation: Mapped["Conversation"] = relationship(back_populates="messages")
-
+    conversation: Mapped["Conversation"] = relationship(
+        "Conversation", back_populates="messages"
+    )
